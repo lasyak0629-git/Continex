@@ -17,8 +17,7 @@ from apps.rehearsal.engine import run_rehearsal
 
 from . import services
 
-
-@project_role_required("manager")
+@project_role_required("manager", allow=("leaver",))
 def review_home(request, project_id):
     project = request.project
     run = services.latest_run(project)
@@ -46,11 +45,14 @@ def review_home(request, project_id):
         "warning_count": warnings, "verdict": verdict, "verdict_class": vclass,
         "approve_url": reverse("review:approve_all", args=[project_id]),
         "rerun_url": reverse("review:rerun", args=[project_id]),
+        "gaps": project.gaps.all(), "stage": project.stage,
+        "has_leaver": project.memberships.filter(role="leaver").exists(),
+        "role": request.project_role,
     })
 
 
 @require_POST
-@project_role_required("manager")
+@project_role_required("manager", allow=("leaver",))
 def answer(request, project_id, item_id):
     item = get_object_or_404(ExtractedItem, pk=item_id, project=request.project)
     if request.POST.get("action") == "reject":
@@ -69,6 +71,11 @@ def answer(request, project_id, item_id):
 @project_role_required("manager")
 def approve_all(request, project_id):
     project = request.project
+
+    if project.stage == "leaver_review":
+        messages.error(request, "Waiting for the leaving person's review. They must submit it first.")
+        return redirect("review:home", project_id=project_id)
+
     for it in project.items.filter(status=ExtractedItem.Status.PENDING):
         services.approve_item(it, request.user, "Approved with handover")
     prev = services.latest_run(project)
@@ -85,7 +92,7 @@ def approve_all(request, project_id):
 
 
 @require_POST
-@project_role_required("manager")
+@project_role_required("manager", allow=("leaver",))
 def item_action(request, project_id, item_id, action):
     item = get_object_or_404(ExtractedItem, pk=item_id, project=request.project)
     note = request.POST.get("note", "")
@@ -97,7 +104,7 @@ def item_action(request, project_id, item_id, action):
 
 
 @require_POST
-@project_role_required("manager")
+@project_role_required("manager", allow=("leaver",))
 def item_edit(request, project_id, item_id):
     item = get_object_or_404(ExtractedItem, pk=item_id, project=request.project)
     data = {k: request.POST[k] for k in ("text", "owner", "people", "reason", "date_text")
@@ -107,7 +114,7 @@ def item_edit(request, project_id, item_id):
 
 
 @require_POST
-@project_role_required("manager")
+@project_role_required("manager", allow=("leaver",))
 def rerun(request, project_id):
     project = request.project
     prev = services.latest_run(project)

@@ -1,13 +1,15 @@
-# OWNER: Dev A
-Django>=5.0,<6.0
-python-dotenv>=1.0
-anthropic
-python-docx
-pypdf
-pytest
-pytest-django
-google-genai
+Django>=5.2,<6.0
+python-dotenv
+dj-database-url
+psycopg[binary]
 gunicorn
 whitenoise
+django-axes
 google-genai
-python-dotenv
+anthropic
+pypdf
+python-docx
+reportlab
+clamd
+pytest
+pytest-django

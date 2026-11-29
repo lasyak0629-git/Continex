@@ -72,15 +72,12 @@
       </div>
 
       <button type="submit" class="lp-btn">Log in &rarr;</button>
-    </form>
 
-    <div class="lp-demo">
-      <div class="lp-demo-t">&#128737;&#65039; <strong>Judges, use a demo account</strong> (password: <code>demo12345</code>)</div>
-      <div><code>demo_manager</code> uploads, reviews and approves</div>
-      <div><code>demo_viewer</code> sees the filtered handover (restricted items hidden)</div>
-    </div>
-  </section>
-</div>
+      <div class="d-flex justify-content-between mt-3 small">
+        <a href="{% url 'password_reset' %}">Forgot password?</a>
+        <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create account</a>
+      </div>
+    </form>
 
 <script>
   (function () {
